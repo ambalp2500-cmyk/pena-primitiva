@@ -1,6 +1,6 @@
 /* Cálculos de la peña. Importes siempre en céntimos; fechas "AAAA-MM-DD". */
 const PRECIO = 100, PREMIO_5 = 800;
-const NOMBRE_CAT = {E:'Especial (6 y reintegro)',1:'1ª (6 aciertos)',2:'2ª (5 y complementario)',3:'3ª (5 aciertos)',4:'4ª (4 aciertos)',5:'5ª (3 aciertos)'};
+const NOMBRE_CAT = {E:'Especial (6 i reintegrament)',1:'1a (6 encerts)',2:'2a (5 i complementari)',3:'3a (5 encerts)',4:'4a (4 encerts)',5:'5a (3 encerts)'};
 const aFecha = s => { const [a,m,d] = s.split('-').map(Number); return new Date(a, m-1, d); };
 const aTexto = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const masDias = (s,n) => { const d = aFecha(s); d.setDate(d.getDate()+n); return aTexto(d); };
@@ -52,11 +52,11 @@ const costeBoleto = b => b.apuestas.length*b.sorteos.length*PRECIO;
 
 function cuentas({config, socios, movimientos, boletos, resultados}, hoy) {
   const L = [];
-  if (config.saldoInicial) L.push({id:'inicial', auto:true, tipo:'inicial', fecha:config.inicio||'0000-00-00', concepto:'Saldo inicial del bote', importe:config.saldoInicial});
+  if (config.saldoInicial) L.push({id:'inicial', auto:true, tipo:'inicial', fecha:config.inicio||'0000-00-00', concepto:'Saldo inicial del pot', importe:config.saldoInicial});
   boletos.forEach(b => {
-    L.push({id:'b-'+b.id, auto:true, tipo:'apuesta', fecha:b.comprado, concepto:`Boleto: ${b.apuestas.length} ${b.apuestas.length===1?'apuesta':'apuestas'} en ${b.sorteos.length} ${b.sorteos.length===1?'sorteo':'sorteos'}`, importe:-costeBoleto(b)});
+    L.push({id:'b-'+b.id, auto:true, tipo:'apuesta', fecha:b.comprado, concepto:`Butlleta: ${b.apuestas.length} ${b.apuestas.length===1?'aposta':'apostes'} en ${b.sorteos.length} ${b.sorteos.length===1?'sorteig':'sortejos'}`, importe:-costeBoleto(b)});
     premiosBoleto(b, resultados).forEach(p => {
-      if (p.total) L.push({id:'p-'+b.id+p.fecha, auto:true, tipo:'premio', fecha:p.fecha, concepto:p.total===p.reintegro?'Reintegro':'Premio del sorteo', importe:p.total});
+      if (p.total) L.push({id:'p-'+b.id+p.fecha, auto:true, tipo:'premio', fecha:p.fecha, concepto:p.total===p.reintegro?'Reintegrament':'Premi del sorteig', importe:p.total});
     });
   });
   movimientos.forEach(m => L.push({...m, importe:(m.tipo==='gasto'||m.tipo==='reparto') ? -m.importe : m.importe}));

@@ -1,7 +1,7 @@
 /* Conecta la aplicación con Firebase. Ofrece a index.html la misma interfaz de datos que usa en claude.ai. */
 {
   const conf = window.PENA_FIREBASE;
-  window.PENA_SIN_ACCESO = '<div class="aviso"><b>Falta el enlace de la peña.</b><p>Abre el enlace completo que te ha enviado el administrador. Si lo eres tú, entra con el botón de abajo.</p></div>';
+  window.PENA_SIN_ACCESO = '<div class="aviso"><b>Falta l’enllaç de la penya.</b><p>Obre l’enllaç complet que t’ha enviat l’administrador. Si ho ets tu, entra amb el botó de sota.</p></div>';
   firebase.initializeApp(conf);
   const auth = firebase.auth(), fs = firebase.firestore();
   if (conf.emulador) { auth.useEmulator('http://127.0.0.1:9099',{disableWarnings:true}); fs.useEmulator('127.0.0.1',8080); }
@@ -13,6 +13,10 @@
   const recordado = () => { try { return localStorage.getItem('pena'); } catch { return null; } };
   const codigo = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
   const valido = g => /^[a-z0-9]{20,40}$/.test(g||'') ? g : null;
+  /* Cada peña tiene su código secreto. Solo el administrador puede leer la lista de peñas. */
+  const lista = fs.doc('admin/penas'); let penas = [];
+  const renombra = async nombre => { const p = penas.find(x => x.codigo===grupo); if (p && p.nombre!==nombre) { p.nombre = nombre; await lista.set({lista:penas}); pinta(); } };
+  let pinta = () => {};
   let grupo = valido(new URLSearchParams(location.search).get('g'));
 
   /* Resultados que publica la comprobación automática (resultados.json). Los puestos a mano mandan. */
@@ -27,8 +31,10 @@
     await traeAuto();
     const u = await sesion; let dueño = false;
     if (u) try {
-      const ref = fs.doc('admin/grupo'), s = await ref.get(); dueño = true;
-      if (s.exists) grupo = s.data().codigo; else { grupo = grupo || codigo(); await ref.set({codigo:grupo}); }
+      const s = await lista.get(); dueño = true; penas = s.exists ? s.data().lista : [];
+      if (!penas.length) { penas = [{codigo:codigo(),nombre:''}]; await lista.set({lista:penas}); }
+      const pide = grupo || recordado();
+      grupo = (penas.find(p => p.codigo===pide) || penas[0]).codigo;
     } catch (e) { dueño = false; }
     grupo = grupo || valido(recordado());
     if (grupo) recuerda(grupo);
@@ -37,7 +43,9 @@
   })();
 
   const db = {
-    doc: p => ({ set:d => fs.doc('grupos/'+grupo+'/'+p).set(guardar(d)), delete:() => fs.doc('grupos/'+grupo+'/'+p).delete() }),
+    doc: p => { const r = fs.doc('grupos/'+grupo+'/'+p), conf = p==='config/grupo'; return {
+      set: async d => { await r.set(guardar(d)); if (conf) await renombra(d.nombre); },
+      delete: async () => { await r.delete(); if (conf) await renombra(''); } }; },
     collection: c => { const col = fs.collection('grupos/'+grupo+'/'+c); return {
       doc: id => id ? col.doc(id) : col.doc(),
       onSnapshot(ok, mal) {
@@ -56,20 +64,32 @@
   window.claude = { use: async n => { const {dueño} = await listo; return n==='db' ? (grupo?db:null) : n==='user' ? {isOwner:async()=>dueño} : null; } };
 
   function pie(u, dueño) {
-    const f = document.createElement('footer'); f.className = 'in'; f.style.paddingBottom = '40px';
-    const b = (t,fn) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = t; e.addEventListener('click',fn); return e; };
-    const caja = document.createElement('div'); caja.className = 'acc'; const nota = document.createElement('p'); nota.className = 'nota'; nota.setAttribute('role','status');
+    const el = (t,o={},...h) => { const e = Object.assign(document.createElement(t),o); e.append(...h); return e; };
+    const b = (t,fn) => { const e = el('button',{type:'button',textContent:t}); e.addEventListener('click',fn); return e; };
+    const ve = g => { recuerda(g); location.href = location.pathname+'?g='+g; };
+    const nota = el('p',{className:'nota'}); nota.setAttribute('role','status');
+    const falla = () => { nota.textContent = 'No s’ha pogut desar. Comprova la connexió i torna-ho a provar.'; };
+    const caja = el('div',{className:'acc'});
     if (dueño) {
+      const sel = el('select',{id:'penya'}); sel.addEventListener('change', () => ve(sel.value));
+      const treu = b('Treu aquesta penya de la llista', async () => { try { const q = penas.filter(p => p.codigo!==grupo); await lista.set({lista:q}); ve(q[0].codigo); } catch { falla(); } });
+      pinta = () => {
+        sel.replaceChildren(...penas.map(p => el('option',{value:p.codigo,textContent:p.nombre||'Penya sense configurar',selected:p.codigo===grupo})));
+        treu.hidden = penas.length<2 || !!penas.find(p => p.codigo===grupo).nombre;
+      };
+      pinta();
       const enlace = location.origin+location.pathname+'?g='+grupo;
-      caja.append(b('Copiar enlace para los amigos', async () => { try { await navigator.clipboard.writeText(enlace); nota.textContent = 'Enlace copiado. Quien lo tenga puede ver las cuentas.'; } catch { nota.textContent = enlace; } }));
+      caja.append(b('Copia l’enllaç per als membres', async () => { try { await navigator.clipboard.writeText(enlace); nota.textContent = 'Enllaç copiat. Qui el tingui pot veure els comptes d’aquesta penya, i només d’aquesta.'; } catch { nota.textContent = enlace; } }),
+        b('Crea una altra penya', async () => { try { const n = {codigo:codigo(),nombre:''}; await lista.set({lista:[...penas,n]}); ve(n.codigo); } catch { falla(); } }), treu);
+      document.querySelector('header .in').prepend(el('label',{className:'tria'},'Penya',sel));
     }
     if (u) {
-      caja.append(b('Cerrar sesión', async () => { await auth.signOut(); location.reload(); }));
-      if (!dueño) nota.textContent = 'Esta cuenta de Google no es la del administrador.';
-    } else caja.append(b('Entrar como administrador', async () => {
+      caja.append(b('Tanca la sessió', async () => { await auth.signOut(); location.reload(); }));
+      if (!dueño) nota.textContent = 'Aquest compte de Google no és el de l’administrador.';
+    } else caja.append(b('Entra com a administrador', async () => {
       try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); location.reload(); }
-      catch (e) { nota.textContent = 'No se ha podido entrar ('+e.code+').'; }
+      catch (e) { nota.textContent = 'No s’ha pogut entrar ('+e.code+').'; }
     }));
-    f.append(caja,nota); document.body.append(f);
+    const f = el('footer',{className:'in'},caja,nota); f.style.paddingBottom = '40px'; document.body.append(f);
   }
 }

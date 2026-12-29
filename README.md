@@ -1,5 +1,5 @@
 # Peña de la Primitiva
-Cuentas de una peña de lotería: bote, pagos, deudas, boletos y premios.
+Cuentas de peñas de lotería: bote, pagos, deudas, boletos y premios. La interfaz está en catalán. Cada peña tiene su propio enlace secreto y no ve a las demás; el administrador las lleva todas.
 
 - `index.html`, `logic.js`: la aplicación y sus cálculos.
 - `web/`: conexión con Firebase (`nube.js`, `config.js`), reglas de acceso (`firestore.rules`) y resultados.
