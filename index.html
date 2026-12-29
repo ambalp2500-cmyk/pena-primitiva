@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peña de la Primitiva</title>
+<meta name="claude:search" content="Aplicación para llevar las cuentas de una peña que juega a la Primitiva. Muestra el bote, quién ha pagado y quién debe, los números jugados, los boletos, los premios y todos los movimientos por persona. El administrador apunta los datos y el resto los ve en tiempo real. Aspecto de boleto verde. También: control de bote de lotería, cuentas de la peña.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a13);--ink:light-dark(#13231b,#e9f3ed);--soft:light-dark(#56675e,#a3b8ac);--line:light-dark(#d3ddd7,#2b4236);--panel:light-dark(#eef5f0,#14281e);--green:light-dark(#07633a,#0a4d30);--link:light-dark(#07633a,#7fd9a8);--red:light-dark(#c42a1c,#ff8a78);--hit:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.in{max-width:980px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--green);color:#fff;padding-block:20px 26px}
+header h1{font-size:20px;font-weight:500;margin:0}
+.bote{font-size:clamp(46px,13vw,84px);font-weight:700;line-height:1.05;margin:10px 0 2px}
+header p{margin:4px 0 0}
+.cifras{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px}
+.cifras b{display:block;font-size:20px}
+.cifras span{font-size:14px}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+nav .in{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--soft);text-decoration:none;padding:13px 10px;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--link);font-weight:500}
+main{padding-block:8px 60px}
+h2{font-size:24px;line-height:1.15;margin:30px 0 10px}
+h3{font-size:17px;margin:0}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.p{background:var(--green);color:#fff;border-color:var(--green)}
+button.b{color:var(--red)}
+button.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.nota{color:var(--soft);font-size:14px;margin:6px 0}
+.aviso{background:var(--panel);padding:14px 16px;border-radius:10px;margin:16px 0}
+.fila{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.fila>div:first-child{flex:1}
+.fila small{display:block;color:var(--soft);font-size:14px}
+.fila .imp{text-align:right;font-weight:500;white-space:nowrap}
+.fila .imp small{font-weight:400}
+.debe{color:var(--red);font-weight:500}.ok{color:var(--link);font-weight:500}
+details{border-top:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;gap:12px;padding:14px 0;cursor:pointer;list-style:none;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary>span:first-child{font-weight:500;font-size:18px}
+summary>span:first-child::after{content:" ver detalle";font-size:13px;font-weight:400;color:var(--soft)}
+details[open] summary>span:first-child::after{content:" ocultar"}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0 0 12px;padding:14px 16px;background:var(--panel);border-radius:10px}
+dd{margin:0;text-align:right}dt.t,dd.t{font-weight:700;border-top:1px solid var(--line);padding-top:8px}
+.boleto{border:1px solid var(--line);border-top:10px solid var(--green);border-radius:6px;padding:14px 16px;margin:14px 0}
+.ap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 0}
+.n{display:inline-grid;place-items:center;width:38px;height:38px;border:1.5px solid currentColor;border-radius:50%;font-weight:500;font-size:16px}
+.n.si{background:var(--hit);color:#13231b;border-color:#13231b}
+.fila .n{width:30px;height:30px;font-size:14px}.fila .ap{gap:4px}
+.sorteo{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+dialog{border:0;border-radius:14px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 12px}
+label,fieldset{display:block;margin:0 0 14px;font-size:15px;border:0;padding:0}
+input,select{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:4px;padding:8px 12px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}
+.chk input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--green)}
+.seis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.seis input{padding:8px 2px;text-align:center}
+#err{color:var(--red);margin:0 0 10px}
+#toast{position:fixed;inset:auto 16px 20px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:9}
+#toast:empty{display:none}
+textarea{font:inherit;width:100%;min-height:110px;border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
+</style></head><body>
+<header><div class="in"><h1 id="nombre">Peña de la Primitiva</h1><div id="cab"><p>Cargando las cuentas…</p></div></div></header>
+<nav aria-label="Secciones"><div class="in" id="nav"></div></nav>
+<main class="in" id="main"></main>
+<dialog id="dlg"><form id="form" novalidate><h2 id="dt"></h2><div id="campos"></div><p id="err" role="alert"></p><div class="acc"><button class="p" id="ok">Guardar</button><button type="button" id="no">Cancelar</button><button type="button" class="b" id="del">Borrar</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="logic.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const eur = c => (c/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'})+' €';
+const num = c => (c/100).toFixed(2).replace('.',',');
+const dia = (f,o={weekday:'short',day:'numeric',month:'short'}) => /^\d{4}-\d\d-\d\d$/.test(f) ? aFecha(f).toLocaleDateString('es-ES',o) : '';
+const largo = f => dia(f,{weekday:'long',day:'numeric',month:'long'});
+const hoy = () => aTexto(new Date());
+const DIAS = [[1,'Lunes'],[4,'Jueves'],[6,'Sábado']];
+const TIPOS = {aportacion:'Pago de un socio',gasto:'Gasto común (merienda, etc.)',premio:'Otro ingreso o premio',reparto:'Dinero repartido entre todos'};
+const D = {config:null,auto:null,socios:[],apuestas:[],movimientos:[],boletos:[],resultados:{}};
+const listo = new Set(); let db = null, admin = false, estado = 'cargando', filtro = 'todos', abiertos = new Set(), F = null;
+
+const bolas = (l,si=[]) => l.map(n => `<span class="n${si.includes(n)?' si':''}">${esc(n)}</span>`).join('');
+const activas = () => D.apuestas.filter(a => a.activa !== false);
+const C = () => cuentas({...D,config:D.config||{}}, hoy());
+const conf = () => D.config || {};
+const nomSocio = id => D.socios.find(s => s.id === id)?.nombre || 'Socio borrado';
+
+/* ---------- vistas ---------- */
+function cabecera(c) {
+  $('nombre').textContent = conf().nombre || 'Peña de la Primitiva';
+  if (estado !== 'ok') { $('cab').innerHTML = ''; return; }
+  const t = c.totales, d = proximos(conf().dias||[], hoy(), 3).find(f => !D.resultados[f]);
+  $('cab').innerHTML = `<div class="bote">${eur(t.saldo)}</div><p>en el bote${d?`. Próximo sorteo: ${esc(largo(d))}`:''}</p>
+  <div class="cifras">${[['Aportado',t.aportaciones],['Premios e ingresos',t.premios],['Apuestas',-t.apuestas],['Gastos comunes',-t.gastos]].map(([a,b]) => `<span>${a}<b>${eur(b)}</b></span>`).join('')}</div>`;
+}
+const pestañas = () => [['resumen','Resumen'],['sorteos','Boletos'],['cuentas','Cuentas'],...(admin?[['ajustes','Ajustes']]:[])];
+function vista() { const h = location.hash.slice(1); return pestañas().some(p => p[0]===h) ? h : 'resumen'; }
+
+function resumen(c) {
+  const q = cuotaActual(conf().cuotas, hoy()), deben = c.personas.filter(p => p.debe > 0);
+  return `${admin?`<div class="acc"><button class="p" data-f="mov">Apuntar un pago o gasto</button><button data-f="boleto">Añadir boleto</button></div>`:''}
+  <h2>${!c.personas.length?'Socios':deben.length?(deben.length===1?'Falta por pagar 1 persona':`Faltan por pagar ${deben.length} personas`):'Todos al día'}</h2>
+  ${q?`<p class="nota">Cuota: ${eur(q.importe)} ${q.frecuencia==='mensual'?'al mes':'a la semana'} por persona, por adelantado. Quien debe sigue jugando y la deuda queda anotada.</p>`:''}
+  ${c.personas.map(p => `<details data-id="${esc(p.id)}"${abiertos.has(p.id)?' open':''}><summary><span>${esc(p.nombre)}</span><span class="${p.debe>0?'debe':'ok'}">${p.debe>0?'Debe '+eur(p.debe):p.debe<0?'Adelantado '+eur(-p.debe):'Al día'}</span></summary>
+  <dl><dt>Le tocaba pagar</dt><dd>${eur(p.debido)}</dd><dt>Ha pagado</dt><dd>${eur(p.pagado)}</dd>
+  ${p.inicial?`<dt>Su parte del saldo inicial</dt><dd>${eur(p.inicial)}</dd>`:''}
+  <dt>Su parte de los premios</dt><dd>${eur(p.premios)}</dd><dt>Su parte de las apuestas</dt><dd>${eur(-p.apuestas)}</dd><dt>Su parte de los gastos</dt><dd>${eur(-p.gastos)}</dd>
+  ${p.repartos?`<dt>Ya repartido</dt><dd>${eur(-p.repartos)}</dd>`:''}
+  <dt class="t">Le corresponde del bote</dt><dd class="t">${eur(p.parte)}</dd></dl>
+  ${admin?`<div class="acc"><button data-f="mov" data-socio="${esc(p.id)}">Apuntar su pago</button>${p.debe>0?`<button data-aviso="${esc(p.id)}">Preparar aviso</button>`:''}<button data-ver="${esc(p.id)}">Ver sus pagos</button></div>`:`<div class="acc"><button data-ver="${esc(p.id)}">Ver sus pagos</button></div>`}</details>`).join('')||'<p>Todavía no hay socios.</p>'}
+  <h2>Números que jugamos</h2><div class="boleto">${activas().map(a => `<div class="ap">${bolas(a.numeros)}</div>`).join('')||'<p>Aún no hay números guardados.</p>'}</div>`;
+}
+function detalleSorteo(b,p) {
+  if (!p.r) return `<div class="sorteo"><b>${esc(largo(p.fecha))}</b><p class="nota">${p.fecha<hoy()?'Falta el resultado.':'Pendiente de sorteo.'}</p></div>`;
+  return `<div class="sorteo"><b>${esc(largo(p.fecha))}</b>
+  <div class="ap">${bolas(p.r.numeros)}</div><p class="nota">Complementario ${esc(p.r.complementario)}, reintegro ${esc(p.r.reintegro)}</p>
+  ${p.lineas.map(l => `<div class="fila"><div class="ap">${bolas(l.numeros,l.aciertos)}</div><div class="imp">${l.cat?(l.importe===null?'Premio por confirmar':eur(l.importe))+`<small>${NOMBRE_CAT[l.cat]}</small>`:`<small>${l.aciertos.length} ${l.aciertos.length===1?'acierto':'aciertos'}</small>`}</div></div>`).join('')}
+  ${b.reintegro==null?`<p class="nota">Falta apuntar el reintegro del boleto para saber si devuelven lo jugado.</p>`:`<p class="nota">Reintegro del boleto: ${esc(b.reintegro)}. ${p.reintegro?`Acertado, devuelven ${eur(p.reintegro)}.`:'No acertado.'}</p>`}
+  <p><b>Total: ${eur(p.total)}</b>${p.total||p.pendiente?` <span class="nota">Importe bruto. Compruébalo en una administración de loterías.</span>`:''}</p></div>`;
+}
+function sorteos() {
+  const a = D.auto, l = [...D.boletos].sort((x,y) => x.sorteos[0] < y.sorteos[0] ? 1 : -1);
+  return `${admin?`<div class="acc"><button class="p" data-f="boleto">Añadir boleto</button><button data-f="resultado">Poner un resultado a mano</button></div>`:''}
+  <p class="nota">${a?.ultima?`Resultados comprobados automáticamente. Última comprobación: ${esc(new Date(a.ultima).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'}))}. ${esc(a.nota||'')}`:'La comprobación automática todavía no se ha ejecutado.'}</p>
+  ${l.map(b => `<section class="boleto"><div class="fila" style="border:0;padding:0"><div><h3>Boleto de ${eur(costeBoleto(b))}</h3><small>Comprado ${esc(dia(b.comprado))}${b.reintegro!=null?`, reintegro ${esc(b.reintegro)}`:''}</small></div>${admin?`<button data-f="boleto" data-id="${esc(b.id)}">Editar</button>`:''}</div>
+  ${b.sorteos.some(f => !D.resultados[f])?b.apuestas.map(n => `<div class="ap">${bolas(n)}</div>`).join(''):''}${premiosBoleto(b,D.resultados).map(p => detalleSorteo(b,p)).join('')}</section>`).join('')||'<p>Todavía no hay boletos.</p>'}`;
+}
+function movs(c) {
+  const f = {todos:()=>1,ingresos:m=>m.importe>0,gastos:m=>m.importe<0}[filtro] || (m => m.socio===filtro);
+  const l = c.lista.filter(f).reverse();
+  return `${admin?`<div class="acc"><button class="p" data-f="mov">Apuntar movimiento</button></div>`:''}
+  <div class="acc">${[['todos','Todo'],['ingresos','Ingresos'],['gastos','Gastos'],...D.socios.map(s => [s.id,s.nombre])].map(([k,n]) => `<button data-filtro="${esc(k)}" class="${filtro===k?'on':''}" aria-pressed="${filtro===k}">${esc(n)}</button>`).join('')}</div>
+  <p><b>${l.length} ${l.length===1?'movimiento':'movimientos'}, ${eur(suma(l.map(m=>m.importe)))}</b></p>
+  ${l.map(m => `<div class="fila"><div>${esc(m.tipo==='aportacion'?'Pago de '+nomSocio(m.socio):m.concepto||TIPOS[m.tipo])}<small>${esc(dia(m.fecha,{day:'numeric',month:'short',year:'numeric'}))}${m.tipo==='aportacion'&&m.concepto?', '+esc(m.concepto):''}</small></div><div class="imp">${m.importe>0?'+':''}${eur(m.importe)}<small>bote ${eur(m.saldo)}</small></div>${admin&&!m.auto?`<button data-f="mov" data-id="${esc(m.id)}">Editar</button>`:''}</div>`).join('')||'<p>No hay movimientos aquí.</p>'}
+  ${l.length?'<div class="acc"><button data-copiar>Copiar para Excel</button></div>':''}`;
+}
+function ajustes() {
+  const k = conf(), q = cuotaActual(k.cuotas, hoy());
+  return `<h2>Socios</h2>${D.socios.map(s => `<div class="fila"><div>${esc(s.nombre)}</div><button data-f="socio" data-id="${esc(s.id)}">Editar</button></div>`).join('')}<div class="acc"><button data-f="socio">Añadir socio</button></div>
+  <h2>Números fijos</h2>${D.apuestas.map(a => `<div class="fila"><div class="ap">${bolas(a.numeros)}${a.activa===false?'<small>No se juega ahora</small>':''}</div><button data-f="apuesta" data-id="${esc(a.id)}">Editar</button></div>`).join('')}<div class="acc"><button data-f="apuesta">Añadir números</button></div>
+  <h2>Cuota y sorteos</h2><p>${q?`${eur(q.importe)} por persona, cada ${q.frecuencia==='mensual'?'mes':'semana'}`:'Sin cuota'}. Días: ${esc(DIAS.filter(d => (k.dias||[]).includes(d[0])).map(d => d[1].toLowerCase()).join(', ')||'sin elegir')}. Saldo inicial del bote: ${eur(k.saldoInicial||0)}.</p>
+  <div class="acc"><button data-f="config">Cambiar</button></div>
+  <h2>Empezar de cero</h2><p>Borra todo lo que hay ahora y deja la aplicación vacía para vuestros datos.</p><div class="acc"><button class="b" data-f="vaciar">Borrar todo y empezar</button></div>`;
+}
+function pinta() {
+  const v = vista(), c = C();
+  cabecera(c);
+  $('nav').innerHTML = estado==='ok' ? pestañas().map(([k,n]) => `<a href="#${k}"${k===v?' aria-current="page"':''}>${n}</a>`).join('') : '';
+  const M = {cargando:'<p>Cargando las cuentas…</p>',
+    lento:'<p>Está tardando más de lo normal. Comprueba la conexión, seguimos intentándolo.</p>',
+    sesion:window.PENA_SIN_ACCESO||'<div class="aviso"><b>Entra con tu cuenta para ver las cuentas de la peña.</b><p>Hace falta una cuenta de Claude, que es gratuita. Entra y vuelve a abrir el enlace que te han enviado.</p></div>',
+    error:'<div class="aviso">Se ha perdido el acceso a los datos. Cierra la página y vuelve a abrirla.</div>'};
+  if (estado !== 'ok') { $('main').innerHTML = M[estado]; return; }
+  const vacio = !D.config && !D.socios.length;
+  $('main').innerHTML = (conf().ejemplo?`<div class="aviso"><b>Datos de ejemplo.</b> Los socios, pagos, números y boletos son inventados. Los resultados de los sorteos son reales. ${admin?'Prueba lo que quieras y, cuando esté a tu gusto, pulsa “Empezar de cero” en <a href="#ajustes" style="color:var(--link)">Ajustes</a>.':''}</div>`:'')
+   + (vacio?`<h2>Todo listo para empezar</h2><p>${admin?'Primero la cuota y los días de sorteo, después los socios y los números.':'El administrador todavía no ha metido los datos.'}</p>${admin?'<div class="acc"><button class="p" data-f="config">Poner la cuota</button><button data-f="socio">Añadir socio</button><button data-f="apuesta">Añadir números</button></div>':''}`
+   : {resumen,sorteos,cuentas:movs,ajustes}[v](c));
+}
+
+/* ---------- formularios ---------- */
+const campo = (n,t,v='',x='') => `<label>${t}<input id="f-${n}" name="${n}" value="${esc(v)}" ${x}></label>`;
+const sel = (n,t,o,v) => `<label>${t}<select id="f-${n}" name="${n}">${o.map(([k,l]) => `<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+const chk = (n,v,t,on) => `<label class="chk"><input type="checkbox" id="f-${n}-${v}" name="${n}" value="${esc(v)}"${on?' checked':''}>${esc(t)}</label>`;
+const seis = (v=[]) => `<fieldset><legend>Seis números del 1 al 49</legend><div class="seis">${[0,1,2,3,4,5].map(i => `<input id="f-n${i}" name="n${i}" inputmode="numeric" maxlength="2" aria-label="Número ${i+1}" value="${esc(v[i]??'')}">`).join('')}</div></fieldset>`;
+const DEC = 'inputmode="decimal" autocomplete="off"', INT = 'inputmode="numeric" autocomplete="off"';
+const falla = m => { throw Object.assign(new Error(m),{form:true}); };
+const dinero = (v,m,cero) => { const c = aCentimos(v); if (c===null || (!cero && !c)) falla(m); return c; };
+const fecha = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : falla('Pon una fecha.');
+const cifra = (v,min,max,m) => /^\d{1,2}$/.test(v.trim()) && +v>=min && +v<=max ? +v : falla(m);
+const leeSeis = v => { const l = [0,1,2,3,4,5].map(i => cifra(v['n'+i],1,49,'Pon los seis números, del 1 al 49.')); if (new Set(l).size<6) falla('Hay un número repetido.'); return l.sort((a,b)=>a-b); };
+const nuevo = c => db.collection(c).doc().id;
+
+const FORM = {
+  mov(id,x) { const m = D.movimientos.find(y => y.id===id), p = x.socio && C().personas.find(y => y.id===x.socio), q = cuotaActual(conf().cuotas,hoy());
+    return {t:m?'Editar movimiento':'Apuntar movimiento', h:sel('tipo','Qué es',Object.entries(TIPOS),m?.tipo||'aportacion')
+      +sel('socio','Quién paga',D.socios.map(s=>[s.id,s.nombre]),m?.socio||x.socio)
+      +campo('importe','Importe en euros',num(m?.importe ?? (p?.debe>0?p.debe:q?.importe||0)),DEC)+campo('fecha','Fecha',m?.fecha||hoy(),'type="date"')+campo('concepto','Nota (opcional)',m?.concepto||''),
+      al(){ $('f-socio').parentNode.hidden = $('f-tipo').value!=='aportacion'; },
+      ok(v){ const d = {tipo:v.tipo,importe:dinero(v.importe,'Pon un importe, por ejemplo 12,50.'),fecha:fecha(v.fecha),concepto:v.concepto.trim()};
+        if (v.tipo==='aportacion') d.socio = v.socio||falla('Primero añade los socios en Ajustes.'); else if (!d.concepto) falla('Escribe en la nota qué es.');
+        return [['set','movimientos/'+(id||nuevo('movimientos')),d]]; }, del:m&&'movimientos/'+id}; },
+  boleto(id) { const b = D.boletos.find(y => y.id===id), ya = new Set(D.boletos.flatMap(y => y.sorteos));
+    const sig = proximos(conf().dias||[],hoy(),40).filter(f => !ya.has(f)), sem = sig[0]&&masDias(sig[0],6-(aFecha(sig[0]).getDay()+6)%7);
+    const op = [...new Set([...(b?.sorteos||[]),...proximos([1,4,6],masDias(hoy(),-10),14)])].sort();
+    const ap = b ? b.apuestas : activas().map(a => a.numeros);
+    return {t:b?'Editar boleto':'Añadir boleto', h:`<fieldset><legend>Números del boleto</legend>${ap.map(n => `<div class="ap">${bolas(n)}</div>`).join('')||'<p>Primero añade vuestros números en Ajustes.</p>'}</fieldset>
+      <fieldset><legend>Sorteos en los que juega</legend>${op.map(f => chk('s',f,largo(f),b?b.sorteos.includes(f):f<=sem&&sig.includes(f))).join('')}</fieldset>`
+      +campo('re','Reintegro impreso en el boleto (0 a 9). Puedes ponerlo después.',b?.reintegro??'',INT+' maxlength="1"')+campo('comprado','Fecha de compra',b?.comprado||hoy(),'type="date"'),
+      ok(v){ const s = op.filter(f => v['s-'+f]); if (!s.length) falla('Marca al menos un sorteo.'); if (!ap.length) falla('Primero añade vuestros números en Ajustes.');
+        return [['set','boletos/'+(id||nuevo('boletos')),{apuestas:ap.map(n=>[...n]),sorteos:s,reintegro:v.re.trim()===''?null:cifra(v.re,0,9,'El reintegro va del 0 al 9.'),comprado:fecha(v.comprado)}]]; }, del:b&&'boletos/'+id}; },
+  resultado() { const f = [...new Set(D.boletos.flatMap(b => b.sorteos))].filter(y => y<=hoy()&&!D.resultados[y]).sort()[0]||hoy();
+    return {t:'Resultado de un sorteo', h:'<p class="nota">Solo hace falta si la comprobación automática falla. Sustituye al resultado que hubiera de ese día.</p>'+campo('fecha','Fecha del sorteo',f,'type="date"')+seis()+campo('co','Complementario','',INT+' maxlength="2"')+campo('re','Reintegro','',INT+' maxlength="1"')
+      +`<fieldset><legend>Premio por apuesta en euros (déjalo vacío si no lo sabes)</legend>${['E','1','2','3','4'].map(k => campo('p'+k,NOMBRE_CAT[k],'',DEC)).join('')}</fieldset>`,
+      ok(v){ const numeros = leeSeis(v), complementario = cifra(v.co,1,49,'El complementario va del 1 al 49.'), premios = {5:PREMIO_5};
+        if (numeros.includes(complementario)) falla('El complementario no puede ser uno de los seis números.');
+        ['E','1','2','3','4'].forEach(k => { if (v['p'+k].trim()) premios[k] = dinero(v['p'+k],'Revisa los importes de los premios.',true); });
+        const d = fecha(v.fecha); if (d>hoy()) falla('Ese sorteo todavía no se ha celebrado.');
+        return [['set','resultados/'+d,{numeros,complementario,reintegro:cifra(v.re,0,9,'El reintegro va del 0 al 9.'),premios,fuente:'manual'}]]; }}; },
+  socio(id) { const s = D.socios.find(y => y.id===id), usa = D.movimientos.some(m => m.socio===id);
+    return {t:s?'Editar socio':'Añadir socio', h:campo('nombre','Nombre',s?.nombre||'','maxlength="40"')+(usa?'<p class="nota">No se puede borrar porque tiene pagos apuntados.</p>':''),
+      ok(v){ return [['set','socios/'+(id||nuevo('socios')),{nombre:v.nombre.trim()||falla('Escribe el nombre.'),orden:s?.orden??Math.max(0,...D.socios.map(y=>y.orden||0))+1}]]; }, del:s&&!usa&&'socios/'+id}; },
+  apuesta(id) { const a = D.apuestas.find(y => y.id===id);
+    return {t:a?'Editar números':'Añadir números', h:seis(a?.numeros)+chk('activa','si','Jugamos estos números ahora',a?.activa!==false)+'<p class="nota">Los boletos ya guardados no cambian.</p>',
+      ok(v){ return [['set','apuestas/'+(id||nuevo('apuestas')),{numeros:leeSeis(v),activa:v['activa-si'],orden:a?.orden??Date.now()}]]; }, del:a&&'apuestas/'+id}; },
+  config() { const k = conf(), q = cuotaActual(k.cuotas,hoy());
+    return {t:'Cuota y sorteos', h:campo('nombre','Nombre de la peña',k.nombre||'Peña de la Primitiva','maxlength="60"')+campo('importe','Cuota por persona en euros',q?num(q.importe):'',DEC)
+      +sel('frecuencia','Cada cuánto se paga',[['semanal','Cada semana'],['mensual','Cada mes']],q?.frecuencia||'semanal')
+      +campo('desde',q?'Si cambias la cuota, desde qué día':'Primer día de pago',q?hoy():masDias(hoy(),0),'type="date"')
+      +`<fieldset><legend>Días en que jugáis</legend>${DIAS.map(([n,t]) => chk('d',n,t,(k.dias||[]).includes(n))).join('')}</fieldset>`+campo('saldo','Dinero que ya había en el bote al empezar',num(k.saldoInicial||0),DEC),
+      ok(v){ const importe = dinero(v.importe,'Pon la cuota, por ejemplo 5.'), desde = fecha(v.desde), dias = DIAS.map(d=>d[0]).filter(n => v['d-'+n]);
+        if (!dias.length) falla('Marca al menos un día de sorteo.');
+        let cuotas = (k.cuotas||[]).map(y=>({...y}));
+        if (!q || q.importe!==importe || q.frecuencia!==v.frecuencia) cuotas = [...cuotas.filter(y => y.desde<desde),{desde,importe,frecuencia:v.frecuencia}];
+        return [['set','config/grupo',{nombre:v.nombre.trim()||'Peña de la Primitiva',cuotas,dias,saldoInicial:dinero(v.saldo||'0','Revisa el dinero inicial.',true),inicio:cuotas[0].desde,...(k.ejemplo?{ejemplo:true}:{})}]]; }}; },
+  vaciar() { return {t:'¿Borrar todo?', b:'Sí, borrar todo', h:'<p>Se borran socios, pagos, números, boletos y resultados. No se puede deshacer.</p>',
+      ok(){ return [...['socios','apuestas','movimientos','boletos'].flatMap(c => D[c].map(y => ['del',c+'/'+y.id])),...Object.keys(D.resultados).map(f => ['del','resultados/'+f]),['del','config/grupo']]; }}; }
+};
+const valores = () => Object.fromEntries([...$('form').elements].filter(e => e.id.startsWith('f-')).map(e => [e.id.slice(2), e.type==='checkbox'?e.checked:e.value]));
+function abre(k,id,x={},v) {
+  const f = FORM[k](id,x); F = {k,id,x,f};
+  $('dt').textContent = f.t; $('campos').innerHTML = f.h; $('err').textContent = ''; $('ok').textContent = f.b||'Guardar'; $('ok').hidden = !f.ok; $('no').textContent = f.ok?'Cancelar':'Cerrar';
+  $('del').hidden = !f.del; $('del').textContent = 'Borrar';
+  if (v) for (const [n,y] of Object.entries(v)) { const e = $('f-'+n); if (e) e.type==='checkbox' ? e.checked = y : e.value = y; }
+  f.al?.(); if (!$('dlg').open) $('dlg').showModal();
+}
+async function guarda(ops) {
+  $('ok').disabled = $('del').disabled = true;
+  try { for (const [o,p,d] of ops) o==='del' ? await db.doc(p).delete() : await db.doc(p).set(d); $('dlg').close(); toast('Guardado. Ya lo ven todos.'); }
+  catch (e) { $('err').textContent = 'No se ha podido guardar. Comprueba la conexión y vuelve a intentarlo.'; }
+  $('ok').disabled = $('del').disabled = false;
+}
+let tt; const toast = m => { $('toast').textContent = m; clearTimeout(tt); tt = setTimeout(() => $('toast').textContent = '', 3500); };
+async function copia(t) { try { await navigator.clipboard.writeText(t); toast('Copiado.'); } catch { texto('Copia este texto',t); } }
+function texto(t,s) { F = null; $('dt').textContent = t; $('campos').innerHTML = `<textarea id="txt" readonly>${esc(s)}</textarea>`; $('err').textContent=''; $('ok').hidden = $('del').hidden = true; $('no').textContent = 'Cerrar'; if (!$('dlg').open) $('dlg').showModal(); $('txt').select(); }
+
+$('form').addEventListener('submit', e => { e.preventDefault(); if (!F?.f.ok) return; let ops; try { ops = F.f.ok(valores()); } catch (x) { if (!x.form) throw x; $('err').textContent = x.message; return; } guarda(ops); });
+$('form').addEventListener('change', () => F?.f.al?.());
+$('no').addEventListener('click', () => $('dlg').close());
+$('dlg').addEventListener('close', () => { F = null; });
+$('del').addEventListener('click', () => { if ($('del').textContent==='Borrar') $('del').textContent = 'Confirmar borrado'; else guarda([['del',F.f.del]]); });
+$('main').addEventListener('toggle', e => { const i = e.target.dataset?.id; if (i) e.target.open ? abiertos.add(i) : abiertos.delete(i); }, true);
+$('main').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.f) abre(d.f,d.id,{socio:d.socio});
+  else if (d.filtro) { filtro = d.filtro; pinta(); }
+  else if (d.ver) { filtro = d.ver; location.hash = 'cuentas'; pinta(); }
+  else if (d.aviso) { const p = C().personas.find(y => y.id===d.aviso); copia(`Hola, ${p.nombre}. Te faltan ${eur(p.debe)} para el bote de la Primitiva. ¿Me los pasas cuando puedas? Gracias.`); }
+  else if ('copiar' in d) copia('Fecha\tConcepto\tSocio\tImporte\tBote\n'+C().lista.map(m => [m.fecha,(m.concepto||TIPOS[m.tipo]||'').replace(/^[=+\-@]/,"'$&").replace(/\s+/g,' '),m.socio?nomSocio(m.socio):'',num(m.importe),num(m.saldo)].join('\t')).join('\n'));
+});
+addEventListener('hashchange', () => { pinta(); scrollTo(0,0); });
+
+/* ---------- datos en tiempo real ---------- */
+async function arranca(prev) {
+  pinta();
+  const lento = setTimeout(() => { if (estado==='cargando') { estado = 'lento'; pinta(); } }, 10000);
+  const [base,user] = await Promise.all([window.claude?.use('db'), window.claude?.use('user')]);
+  if (!base) { clearTimeout(lento); estado = 'sesion'; pinta(); return; }
+  db = base; admin = (await user?.isOwner?.()) ?? false;
+  const fin = () => { clearTimeout(lento); estado = 'error'; pinta(); };
+  const llega = (n,s,f) => { f(); if (!s.metadata.fromCache || !(s.empty ?? !s.exists)) listo.add(n); if (listo.size===6) { clearTimeout(lento); const era = estado; estado = 'ok'; if (era!=='ok' && prev?.k && admin) abre(prev.k,prev.id,prev.x,prev.v); } pinta(); };
+  const filas = s => s.docs.map(d => ({...d.data(),id:d.id})), orden = l => l.sort((a,b) => (a.orden||0)-(b.orden||0));
+  db.collection('config').onSnapshot(s => llega('config',s,() => { const g = Object.fromEntries(s.docs.map(d => [d.id,d.data()])); D.config = g.grupo||null; D.auto = g.auto||null; }), fin);
+  db.collection('resultados').onSnapshot(s => llega('resultados',s,() => { D.resultados = Object.fromEntries(s.docs.map(d => [d.id,d.data()])); }), fin);
+  for (const c of ['socios','apuestas','movimientos','boletos']) db.collection(c).onSnapshot(s => llega(c,s,() => { D[c] = orden(filas(s)); }), fin);
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => F ? {k:F.k,id:F.id,x:F.x,v:valores()} : {});
+hot?.ready ? hot.ready(arranca) : arranca(hot?.data);
+}
+</script></body></html>

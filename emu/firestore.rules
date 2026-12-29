@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cambia jefe@example.com por el correo de Google del administrador.
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'jefe@example.com';
+    }
+    match /admin/{doc} {
+      allow read, write: if admin();
+    }
+    // Leer exige conocer el código largo del enlace: no hay forma de listar los grupos.
+    match /grupos/{codigo}/{coleccion}/{doc} {
+      allow read: if codigo.size() >= 20;
+      allow write: if admin();
+    }
+  }
+}
