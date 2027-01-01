@@ -35,5 +35,8 @@ let mal=0;const t=(c,l)=>{console.log(c?'ok   ':'FALLO',l);if(!c)mal++};
  await am2.goto('http://127.0.0.1:8124/');t(await ve(am2,'Marta'),'el móvil recuerda su peña');
  t(!/Penya dos|Marta/.test(await am.innerText('body')),'la primera no ve nada de la segunda');t(!await am.$('#penya')&&!await am2.$('#penya'),'los miembros no ven el selector');
  t(await a.$$eval('#penya option',l=>l.length)===2,'el administrador ve las dos');await a.selectOption('#penya',g);t(await ve(a,'Luis'),'cambiar de peña');
+ await a.click('text=Mira-ho com un membre');t(await ve(a,'Així ho veuen els membres')&&await ve(a,'Luis'),'vista previa de miembro con datos');
+ t(!/Apunta|Ajustos|Edita|Afegeix/.test(await a.innerText('body'))&&!await a.$('#penya'),'la vista previa no tiene botones de administrador');await a.screenshot({path:'/tmp/previa.png'});
+ await a.click('text=Torna a l’administració');t(await ve(a,'Ajustos')&&await ve(a,'Luis'),'volver a la administración');
  await a.screenshot({path:'/tmp/n.png',fullPage:true});
  t(!errs.length,'sin errores de página '+errs.join('|'));await b.close();srv.close();process.exit(mal?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -17,7 +17,10 @@
   const lista = fs.doc('admin/penas'); let penas = [];
   const renombra = async nombre => { const p = penas.find(x => x.codigo===grupo); if (p && p.nombre!==nombre) { p.nombre = nombre; await lista.set({lista:penas}); pinta(); } };
   let pinta = () => {};
-  let grupo = valido(new URLSearchParams(location.search).get('g'));
+  const params = new URLSearchParams(location.search);
+  let grupo = valido(params.get('g'));
+  /* Vista previa: el administrador ve la peña tal como la ve un miembro, sin cerrar la sesión. */
+  const previa = !!grupo && params.get('vista')==='membre';
 
   /* Resultados que publica la comprobación automática (resultados.json). Los puestos a mano mandan. */
   let auto = {ultima:null, nota:'', resultados:{}}; const oyentes = new Set();
@@ -30,7 +33,7 @@
   const listo = (async () => {
     await traeAuto();
     const u = await sesion; let dueño = false;
-    if (u) try {
+    if (u && !previa) try {
       const s = await lista.get(); dueño = true; penas = s.exists ? s.data().lista : [];
       if (!penas.length) { penas = [{codigo:codigo(),nombre:''}]; await lista.set({lista:penas}); }
       const pide = grupo || recordado();
@@ -70,6 +73,10 @@
     const nota = el('p',{className:'nota'}); nota.setAttribute('role','status');
     const falla = () => { nota.textContent = 'No s’ha pogut desar. Comprova la connexió i torna-ho a provar.'; };
     const caja = el('div',{className:'acc'});
+    if (previa) {
+      const a = el('div',{className:'aviso',id:'previa'}, el('b',{textContent:'Així ho veuen els membres. '}), b('Torna a l’administració', () => ve(grupo)));
+      document.querySelector('header').after(el('div',{className:'in'},a)); return;
+    }
     if (dueño) {
       const sel = el('select',{id:'penya'}); sel.addEventListener('change', () => ve(sel.value));
       const treu = b('Treu aquesta penya de la llista', async () => { try { const q = penas.filter(p => p.codigo!==grupo); await lista.set({lista:q}); ve(q[0].codigo); } catch { falla(); } });
@@ -80,6 +87,7 @@
       pinta();
       const enlace = location.origin+location.pathname+'?g='+grupo;
       caja.append(b('Copia l’enllaç per als membres', async () => { try { await navigator.clipboard.writeText(enlace); nota.textContent = 'Enllaç copiat. Qui el tingui pot veure els comptes d’aquesta penya, i només d’aquesta.'; } catch { nota.textContent = enlace; } }),
+        b('Mira-ho com un membre', () => { location.href = location.pathname+'?g='+grupo+'&vista=membre'; }),
         b('Crea una altra penya', async () => { try { const n = {codigo:codigo(),nombre:''}; await lista.set({lista:[...penas,n]}); ve(n.codigo); } catch { falla(); } }), treu);
       document.querySelector('header .in').prepend(el('label',{className:'tria'},'Penya',sel));
     }
