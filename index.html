@@ -1,75 +1,88 @@
 <!DOCTYPE html>
 <html lang="ca"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Penya de la Primitiva</title>
-<meta name="claude:search" content="Aplicació per portar els comptes d’una penya que juga a la Primitiva. Mostra el pot, qui ha pagat i qui deu, els números jugats, les butlletes, els premis i tots els moviments per persona. L’administrador apunta les dades i la resta les veu en temps real. Aspecte de butlleta verda.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<meta name="claude:search" content="Aplicació per portar els comptes d’una penya que juga a la Primitiva. Mostra el pot, qui ha pagat i qui deu, els números jugats, les butlletes, els premis i tots els moviments per persona. L’administrador apunta les dades i la resta les veu en temps real. Aspecte alegre, amb el pot en groc.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a13);--ink:light-dark(#13231b,#e9f3ed);--soft:light-dark(#56675e,#a3b8ac);--line:light-dark(#d3ddd7,#2b4236);--panel:light-dark(#eef5f0,#14281e);--green:light-dark(#07633a,#0a4d30);--link:light-dark(#07633a,#7fd9a8);--red:light-dark(#c42a1c,#ff8a78);--hit:#ffd23f}
+:root{color-scheme:light dark;--bg:light-dark(#eaf4f1,#0e1a17);--card:light-dark(#fff,#182824);--ink:light-dark(#10332a,#e8f4ef);--soft:light-dark(#4d6a61,#a2bbb2);--line:light-dark(#dce8e4,#2a3f38);--panel:light-dark(#f1f8f5,#20342e);--top:light-dark(#ffd23f,#1d3b31);--topink:light-dark(#10332a,#fff);--bote:light-dark(#10332a,#ffd23f);--chip:light-dark(#ffffff8c,#ffffff17);--green:light-dark(#0b7a5c,#12805f);--link:light-dark(#0a6f53,#74dcb8);--okbg:light-dark(#dcf5ea,#17443a);--red:light-dark(#b8301c,#ffab9b);--redbg:light-dark(#ffe6e0,#50241c);--hit:#ffd23f;--r:22px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
-.in{max-width:980px;margin:auto;padding-inline:max(16px,3vw)}
-header{background:var(--green);color:#fff;padding-block:20px 26px}
-header h1{font-size:20px;font-weight:500;margin:0}
-.bote{font-size:clamp(46px,13vw,84px);font-weight:700;line-height:1.05;margin:10px 0 2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.in{max-width:760px;margin:auto;padding-inline:16px}
+header{background:var(--top);color:var(--topink);padding-block:18px 24px;border-radius:0 0 30px 30px}
+header h1{font-size:18px;font-weight:500;margin:0}
+.bote{font-size:clamp(52px,16vw,80px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:8px 0 2px;color:var(--bote)}
 header p{margin:4px 0 0}
-.cifras{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px}
-.cifras b{display:block;font-size:20px}
-.cifras span{font-size:14px}
-nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
-nav .in{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;color:var(--soft);text-decoration:none;padding:13px 10px;border-bottom:3px solid transparent}
-nav a[aria-current]{color:var(--ink);border-color:var(--link);font-weight:500}
-main{padding-block:8px 60px}
-h2{font-size:24px;line-height:1.15;margin:30px 0 10px}
-h3{font-size:17px;margin:0}
-button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.p{background:var(--green);color:#fff;border-color:var(--green)}
-button.b{color:var(--red)}
+.cifras{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cifras span{font-size:14px;background:var(--chip);border-radius:16px;padding:10px 14px}
+.cifras b{display:block;font-size:21px;font-weight:600;line-height:1.3}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px}
+nav .in{display:flex;gap:6px}
+nav a{display:flex;align-items:center;gap:8px;color:var(--soft);text-decoration:none;padding:10px 16px;border-radius:99px;font-weight:500}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current]{color:var(--link);background:var(--okbg)}
+main{padding-block:6px 32px}
+.card,.boleto{background:var(--card);border-radius:var(--r);padding:18px 18px 10px;margin:14px 0}
+h2{font-size:21px;font-weight:600;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+main>h2{margin-top:20px}
+h3{font-size:18px;font-weight:600;margin:0}
+button{font:inherit;font-weight:500;min-height:46px;padding:9px 18px;border-radius:99px;border:0;background:var(--okbg);color:var(--link);cursor:pointer}
+button.p{background:var(--green);color:#fff}
+button.b{background:var(--redbg);color:var(--red)}
 button.on{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.55}
-:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+button:active{transform:scale(.98)}
+:focus-visible{outline:3px solid light-dark(#0b7a5c,#ffd23f);outline-offset:2px}
 .acc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.nota{color:var(--soft);font-size:14px;margin:6px 0}
-.aviso{background:var(--panel);padding:14px 16px;border-radius:10px;margin:16px 0}
-.fila{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.nota{color:var(--soft);font-size:14px;margin:4px 0 8px}
+.aviso{background:var(--card);padding:16px 18px;border-radius:var(--r);margin:14px 0}
+.fila{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 0;border-top:1px solid var(--line)}
 .fila>div:first-child{flex:1}
-.fila small{display:block;color:var(--soft);font-size:14px}
-.fila .imp{text-align:right;font-weight:500;white-space:nowrap}
-.fila .imp small{font-weight:400}
-.debe{color:var(--red);font-weight:500}.ok{color:var(--link);font-weight:500}
+.fila small{display:block;color:var(--soft);font-size:14px;font-weight:400}
+.fila .imp{text-align:right;font-weight:600;white-space:nowrap}
+.debe{color:var(--red);font-weight:600}.ok{color:var(--link);font-weight:600}
 details{border-top:1px solid var(--line)}
-summary{display:flex;justify-content:space-between;gap:12px;padding:14px 0;cursor:pointer;list-style:none;align-items:center;min-height:44px}
+summary{display:flex;gap:12px;padding:14px 0;cursor:pointer;list-style:none;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary>span:first-child{font-weight:500;font-size:18px}
+.cara{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:19px;color:#10332a}
+.quien{flex:1;font-weight:500;font-size:17px;line-height:1.35}
 summary small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
-summary small::after{content:"Mostra el detall";display:block;text-decoration:underline}
+summary small::after{content:"Mostra el detall";display:block;text-decoration:underline;text-underline-offset:3px}
 details[open] summary small::after{content:"Amaga el detall"}
-.estat{flex:none;white-space:nowrap;font-size:18px}
-dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0 0 12px;padding:14px 16px;background:var(--panel);border-radius:10px}
-dd{margin:0;text-align:right}dt.t,dd.t{font-weight:700;border-top:1px solid var(--line);padding-top:8px}
-.boleto{border:1px solid var(--line);border-top:10px solid var(--green);border-radius:6px;padding:14px 16px;margin:14px 0}
-.ap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 0}
-.n{display:inline-grid;place-items:center;width:38px;height:38px;border:1.5px solid currentColor;border-radius:50%;font-weight:500;font-size:16px}
-.n.si{background:var(--hit);color:#13231b;border-color:#13231b}
-.fila .n{width:30px;height:30px;font-size:14px}.fila .ap{gap:4px}
-.sorteo{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
-dialog{border:0;border-radius:14px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#0009}
-dialog h2{margin:0 0 12px}
+.estat{flex:none;white-space:nowrap;font-size:15px;padding:6px 12px;border-radius:99px}
+.estat.debe{background:var(--redbg)}.estat.ok{background:var(--okbg)}
+dl{display:grid;grid-template-columns:1fr auto;gap:9px 16px;margin:8px 0 12px}
+details dl{padding:14px 16px;background:var(--panel);border-radius:16px;margin-top:0}
+dd{margin:0;text-align:right;font-weight:500}dt.t,dd.t{font-weight:700;border-top:1px solid var(--line);padding-top:10px}
+#estat .t{font-size:19px}#estat dt:not(.t){color:var(--soft)}dl{column-gap:0}dd{padding-left:16px}
+.ap{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:7px 0}
+.n{display:inline-grid;place-items:center;width:42px;height:42px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:50%;font-weight:600;font-size:17px}
+.n.si,.juego .n{background:var(--hit);color:#10332a;box-shadow:inset -3px -4px 0 #e5ad0c}
+.fila .n{width:30px;height:30px;font-size:14px}.fila .ap{gap:3px;padding:3px 0}.nw{white-space:nowrap}
+.sorteo{border-top:2px dashed var(--line);margin-top:10px;padding-top:12px}
+dialog{border:0;border-radius:26px;padding:22px 20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#06241cb3}
+dialog h2{margin:0 0 14px}
 label,fieldset{display:block;margin:0 0 14px;font-size:15px;border:0;padding:0}
-input,select{font:inherit;font-size:16px;width:100%;min-height:46px;margin-top:4px;padding:8px 12px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink)}
+input,select{font:inherit;font-size:16px;width:100%;min-height:50px;margin-top:5px;padding:8px 14px;border:1.5px solid light-dark(#7f9a91,#6f8d82);border-radius:14px;background:var(--card);color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}
 .chk input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--green)}
 .seis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.seis input{padding:8px 2px;text-align:center}
 #err{color:var(--red);margin:0 0 10px}
-#toast{position:fixed;inset:auto 16px 20px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:9}
+#toast{position:fixed;inset:auto 16px 24px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:16px;z-index:9}
 #toast:empty{display:none}
 [hidden]{display:none!important}
-.tria{max-width:340px;font-size:14px}
-.tria select{border-color:#fff8;background:#0003;color:#fff}.tria option{background:var(--bg);color:var(--ink)}
-textarea{font:inherit;width:100%;min-height:110px;border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
+.tria{font-size:14px}
+.tria select{border:0;background:var(--chip);color:inherit;font-weight:500}.tria option{background:var(--card);color:var(--ink)}
+textarea{font:inherit;width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink)}
+@media (max-width:699px){
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-block:7px calc(7px + env(safe-area-inset-bottom))}
+nav .in{justify-content:space-around;gap:2px;padding-inline:8px}
+nav a{flex:1;flex-direction:column;gap:2px;padding:6px 4px;font-size:13px;border-radius:16px}
+nav:not(:has(a)){display:none}
+#toast{bottom:calc(92px + env(safe-area-inset-bottom))}}
 </style></head><body>
 <header><div class="in"><h1 id="nombre">Penya de la Primitiva</h1><div id="cab"><p>S’estan carregant els comptes…</p></div></div></header>
 <nav aria-label="Seccions"><div class="in" id="nav"></div></nav>
@@ -103,16 +116,16 @@ const premisLoteria = c => suma(c.lista.filter(m => m.auto && m.tipo==='premio')
 /* Ingresos menos gastos hasta llegar a lo que hay en el bote. */
 function estadoCuentas(c) {
   const t = c.totales, loteria = premisLoteria(c), f = (n,i) => `<dt>${n}</dt><dd>${i>0?'+':''}${eur(i)}</dd>`, debe = deuteTotal(c);
-  return `<h2>Estat dels comptes</h2><dl id="estat">${t.inicial?f('Saldo inicial',t.inicial):''}${f('Pagaments dels membres',t.aportaciones)}${f('Premis de la Primitiva',loteria)}${t.premios-loteria?f('Altres ingressos',t.premios-loteria):''}
+  return `<section class="card"><h2>Estat dels comptes</h2><dl id="estat">${t.inicial?f('Saldo inicial',t.inicial):''}${f('Pagaments dels membres',t.aportaciones)}${f('Premis de la Primitiva',loteria)}${t.premios-loteria?f('Altres ingressos',t.premios-loteria):''}
   ${f('Apostes jugades',-t.apuestas||0)}${f('Despeses comunes',-t.gastos||0)}${t.repartos?f('Repartit entre tots',-t.repartos):''}
-  <dt class="t">Hi ha al pot</dt><dd class="t">${eur(t.saldo)}</dd>${debe?`<dt>Falta cobrar dels membres</dt><dd class="debe">${eur(debe)}</dd>`:''}</dl>`;
+  <dt class="t">Hi ha al pot</dt><dd class="t">${eur(t.saldo)}</dd>${debe?`<dt>Falta cobrar dels membres</dt><dd class="debe">${eur(debe)}</dd>`:''}</dl></section>`;
 }
 function premiosGanados(c) {
   const l = D.boletos.flatMap(b => premiosBoleto(b,D.resultados)).filter(p => p.r).sort((a,b) => a.fecha < b.fecha ? 1 : -1);
   const g = l.filter(p => p.total || p.pendiente), jugados = new Set(l.map(p => p.fecha)).size, conPremio = new Set(g.map(p => p.fecha)).size;
   const que = p => [...p.lineas.filter(x => x.cat).map(x => `${NOMBRE_CAT[x.cat]}: ${x.importe===null?'import per confirmar':eur(x.importe)}`),...(p.reintegro?[`Reintegrament: ${eur(p.reintegro)}`]:[])];
-  return `<h2>Premis guanyats: ${eur(premisLoteria(c))}</h2><p class="nota">${jugados?`${jugados===1?'1 sorteig comprovat':jugados+' sortejos comprovats'}, ${conPremio} amb premi. Els premis entren sols al pot.`:'Encara no s’ha comprovat cap sorteig de les vostres butlletes.'}</p>
-  ${g.map(p => `<div class="fila"><div>${esc(largo(p.fecha))}${que(p).map(x => `<small>${esc(x)}</small>`).join('')}</div><div class="imp ok">${p.total?'+'+eur(p.total):'Per confirmar'}</div></div>`).join('')}`;
+  return `<section class="card"><h2>Premis guanyats: ${eur(premisLoteria(c))}</h2><p class="nota">${jugados?`${jugados===1?'1 sorteig comprovat':jugados+' sortejos comprovats'}, ${conPremio} amb premi. Els premis entren sols al pot.`:'Encara no s’ha comprovat cap sorteig de les vostres butlletes.'}</p>
+  ${g.map(p => `<div class="fila"><div>${esc(largo(p.fecha))}${que(p).map(x => `<small>${esc(x)}</small>`).join('')}</div><div class="imp ok">${p.total?'+'+eur(p.total):'Per confirmar'}</div></div>`).join('')}</section>`;
 }
 function cabecera(c) {
   $('nombre').textContent = conf().nombre || 'Penya de la Primitiva';
@@ -121,23 +134,26 @@ function cabecera(c) {
   $('cab').innerHTML = `<div class="bote">${eur(t.saldo)}</div><p>al pot${d?`. Pròxim sorteig: ${esc(largo(d))}`:''}</p>
   <div class="cifras">${[['Premis guanyats',premisLoteria(c)],['Deuen els membres',deuteTotal(c)]].map(([a,b]) => `<span>${a}<b>${eur(b)}</b></span>`).join('')}</div>`;
 }
+const ICONO = {resum:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/>',sortejos:'<path d="M4 7h16v3.5a1.6 1.6 0 0 0 0 3V17H4v-3.500a1.600 1.600 0 0 0 0-3z"/><path d="M14 7.500v9" stroke-dasharray="1.500 2.500"/>',comptes:'<path d="M5 7h14M5 12h14M5 17h9"/>',ajustos:'<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/>'};
+const COLORES = ['#ffd23f','#8fd6f5','#ffb5a0','#b6e388','#d6c3fb','#ffc2dd'];
+const cara = p => `<span class="cara" aria-hidden="true" style="background:${COLORES[Math.max(0,D.socios.findIndex(s => s.id===p.id))%COLORES.length]}">${esc([...p.nombre][0]?.toUpperCase())}</span>`;
 const pestañas = () => [['resum','Resum'],['sortejos','Butlletes'],['comptes','Comptes'],...(admin?[['ajustos','Ajustos']]:[])];
 function vista() { const h = location.hash.slice(1); return pestañas().some(p => p[0]===h) ? h : 'resum'; }
 
 function resumen(c) {
   const q = cuotaActual(conf().cuotas, hoy()), deben = c.personas.filter(p => p.debe > 0);
   return `${admin?`<div class="acc"><button class="p" data-f="mov">Apunta un pagament o una despesa</button><button data-f="boleto">Afegeix una butlleta</button></div>`:''}
-  <h2>${!c.personas.length?'Membres':deben.length?(deben.length===1?'Falta que pagui 1 persona':`Falta que paguin ${deben.length} persones`)+': '+eur(deuteTotal(c)):'Tothom al corrent'}</h2>
+  <section class="card"><h2>${!c.personas.length?'Membres':deben.length?(deben.length===1?'Falta que pagui 1 persona':`Falta que paguin ${deben.length} persones`)+': '+eur(deuteTotal(c)):'Tothom al corrent'}</h2>
   ${q?`<p class="nota">Quota: ${eur(q.importe)} ${q.frecuencia==='mensual'?'al mes':'a la setmana'} per persona, per avançat. Qui deu continua jugant i el deute queda apuntat.</p>`:''}
-  ${[...c.personas].sort((a,b) => (b.debe>0)-(a.debe>0)).map(p => `<details data-id="${esc(p.id)}"${abiertos.has(p.id)?' open':''}><summary><span>${esc(p.nombre)}<small>Ha pagat ${eur(p.pagado)} de ${eur(p.debido)}</small></span><span class="estat ${p.debe>0?'debe':'ok'}">${p.debe>0?'Deu '+eur(p.debe):p.debe<0?'Avançat '+eur(-p.debe):'Al corrent'}</span></summary>
+  ${[...c.personas].sort((a,b) => (b.debe>0)-(a.debe>0)).map(p => `<details data-id="${esc(p.id)}"${abiertos.has(p.id)?' open':''}><summary>${cara(p)}<span class="quien">${esc(p.nombre)}<small>Ha pagat ${eur(p.pagado)} <span class="nw">de ${eur(p.debido)}</span></small></span><span class="estat ${p.debe>0?'debe':'ok'}">${p.debe>0?'Deu '+eur(p.debe):p.debe<0?'Avançat '+eur(-p.debe):'Al corrent'}</span></summary>
   <dl><dt>Li tocava pagar</dt><dd>${eur(p.debido)}</dd><dt>Ha pagat</dt><dd>${eur(p.pagado)}</dd>
   ${p.inicial?`<dt>La seva part del saldo inicial</dt><dd>${eur(p.inicial)}</dd>`:''}
   <dt>La seva part dels premis</dt><dd>${eur(p.premios)}</dd><dt>La seva part de les apostes</dt><dd>${eur(-p.apuestas)}</dd><dt>La seva part de les despeses</dt><dd>${eur(-p.gastos)}</dd>
   ${p.repartos?`<dt>Ja repartit</dt><dd>${eur(-p.repartos)}</dd>`:''}
   <dt class="t">Li correspon del pot</dt><dd class="t">${eur(p.parte)}</dd></dl>
-  ${admin?`<div class="acc"><button data-f="mov" data-socio="${esc(p.id)}">Apunta el seu pagament</button>${p.debe>0?`<button data-aviso="${esc(p.id)}">Prepara l’avís</button>`:''}<button data-ver="${esc(p.id)}">Mostra els seus pagaments</button></div>`:`<div class="acc"><button data-ver="${esc(p.id)}">Mostra els seus pagaments</button></div>`}</details>`).join('')||'<p>Encara no hi ha membres.</p>'}
+  ${admin?`<div class="acc"><button data-f="mov" data-socio="${esc(p.id)}">Apunta el seu pagament</button>${p.debe>0?`<button data-aviso="${esc(p.id)}">Prepara l’avís</button>`:''}<button data-ver="${esc(p.id)}">Mostra els seus pagaments</button></div>`:`<div class="acc"><button data-ver="${esc(p.id)}">Mostra els seus pagaments</button></div>`}</details>`).join('')||'<p>Encara no hi ha membres.</p>'}</section>
   ${estadoCuentas(c)}${premiosGanados(c)}
-  <h2>Números que juguem</h2><div class="boleto">${activas().map(a => `<div class="ap">${bolas(a.numeros)}</div>`).join('')||'<p>Encara no hi ha números desats.</p>'}</div>`;
+  <section class="card juego"><h2>Números que juguem</h2>${activas().map(a => `<div class="ap">${bolas(a.numeros)}</div>`).join('')||'<p>Encara no hi ha números desats.</p>'}</section>`;
 }
 function detalleSorteo(b,p) {
   if (!p.r) return `<div class="sorteo"><b>${esc(largo(p.fecha))}</b><p class="nota">${p.fecha<hoy()?'Falta el resultat.':'Pendent de sorteig.'}</p></div>`;
@@ -151,7 +167,7 @@ function sorteos() {
   const a = D.auto, l = [...D.boletos].sort((x,y) => x.sorteos[0] < y.sorteos[0] ? 1 : -1);
   return `${admin?`<div class="acc"><button class="p" data-f="boleto">Afegeix una butlleta</button><button data-f="resultado">Posa un resultat a mà</button></div>`:''}
   <p class="nota">${a?.ultima?`Resultats comprovats automàticament. Última comprovació: ${esc(new Date(a.ultima).toLocaleString('ca-ES',{dateStyle:'medium',timeStyle:'short'}))}. ${esc(a.nota||'')}`:'La comprovació automàtica encara no s’ha executat.'}</p>
-  ${l.map(b => `<section class="boleto"><div class="fila" style="border:0;padding:0"><div><h3>Butlleta de ${eur(costeBoleto(b))}</h3><small>Comprada ${esc(dia(b.comprado))}${b.reintegro!=null?`, reintegrament ${esc(b.reintegro)}`:''}</small></div>${admin?`<button data-f="boleto" data-id="${esc(b.id)}">Edita</button>`:''}</div>
+  ${l.map(b => `<section class="boleto"><div class="fila" style="border:0;padding:0 0 6px"><div><h3>Butlleta de ${eur(costeBoleto(b))}</h3><small>Comprada ${esc(dia(b.comprado))}${b.reintegro!=null?`, reintegrament ${esc(b.reintegro)}`:''}</small></div>${admin?`<button data-f="boleto" data-id="${esc(b.id)}">Edita</button>`:''}</div>
   ${b.sorteos.some(f => !D.resultados[f])?b.apuestas.map(n => `<div class="ap">${bolas(n)}</div>`).join(''):''}${premiosBoleto(b,D.resultados).map(p => detalleSorteo(b,p)).join('')}</section>`).join('')||'<p>Encara no hi ha butlletes.</p>'}`;
 }
 function movs(c) {
@@ -159,22 +175,22 @@ function movs(c) {
   const l = c.lista.filter(f).reverse();
   return `${admin?`<div class="acc"><button class="p" data-f="mov">Apunta un moviment</button></div>`:''}
   <div class="acc">${[['todos','Tot'],['ingresos','Ingressos'],['gastos','Despeses'],...D.socios.map(s => [s.id,s.nombre])].map(([k,n]) => `<button data-filtro="${esc(k)}" class="${filtro===k?'on':''}" aria-pressed="${filtro===k}">${esc(n)}</button>`).join('')}</div>
-  <p><b>${l.length} ${l.length===1?'moviment':'moviments'}, ${eur(suma(l.map(m=>m.importe)))}</b></p>
-  ${l.map(m => `<div class="fila"><div>${esc(m.tipo==='aportacion'?'Pagament: '+nomSocio(m.socio):m.concepto||TIPOS[m.tipo])}<small>${esc(dia(m.fecha,{day:'numeric',month:'short',year:'numeric'}))}${m.tipo==='aportacion'&&m.concepto?', '+esc(m.concepto):''}</small></div><div class="imp">${m.importe>0?'+':''}${eur(m.importe)}<small>pot ${eur(m.saldo)}</small></div>${admin&&!m.auto?`<button data-f="mov" data-id="${esc(m.id)}">Edita</button>`:''}</div>`).join('')||'<p>Aquí no hi ha moviments.</p>'}
+  <section class="card"><h2>${l.length} ${l.length===1?'moviment':'moviments'}, ${eur(suma(l.map(m=>m.importe)))}</h2>
+  ${l.map(m => `<div class="fila"><div>${esc(m.tipo==='aportacion'?'Pagament: '+nomSocio(m.socio):m.concepto||TIPOS[m.tipo])}<small>${esc(dia(m.fecha,{day:'numeric',month:'short',year:'numeric'}))}${m.tipo==='aportacion'&&m.concepto?', '+esc(m.concepto):''}</small></div><div class="imp">${m.importe>0?'+':''}${eur(m.importe)}<small>pot ${eur(m.saldo)}</small></div>${admin&&!m.auto?`<button data-f="mov" data-id="${esc(m.id)}">Edita</button>`:''}</div>`).join('')||'<p>Aquí no hi ha moviments.</p>'}</section>
   ${l.length?'<div class="acc"><button data-copiar>Copia per a Excel</button></div>':''}`;
 }
 function ajustes() {
   const k = conf(), q = cuotaActual(k.cuotas, hoy());
-  return `<h2>Membres</h2>${D.socios.map(s => `<div class="fila"><div>${esc(s.nombre)}</div><button data-f="socio" data-id="${esc(s.id)}">Edita</button></div>`).join('')}<div class="acc"><button data-f="socio">Afegeix un membre</button></div>
-  <h2>Números fixos</h2>${D.apuestas.map(a => `<div class="fila"><div class="ap">${bolas(a.numeros)}${a.activa===false?'<small>Ara no es juga</small>':''}</div><button data-f="apuesta" data-id="${esc(a.id)}">Edita</button></div>`).join('')}<div class="acc"><button data-f="apuesta">Afegeix números</button></div>
-  <h2>Quota i sortejos</h2><p>${q?`${eur(q.importe)} per persona, cada ${q.frecuencia==='mensual'?'mes':'setmana'}`:'Sense quota'}. Dies: ${esc(DIAS.filter(d => (k.dias||[]).includes(d[0])).map(d => d[1].toLowerCase()).join(', ')||'per triar')}. Saldo inicial del pot: ${eur(k.saldoInicial||0)}.</p>
+  return `<section class="card"><h2>Membres</h2>${D.socios.map(s => `<div class="fila"><div>${esc(s.nombre)}</div><button data-f="socio" data-id="${esc(s.id)}">Edita</button></div>`).join('')}<div class="acc"><button data-f="socio">Afegeix un membre</button></div>
+  </section><section class="card"><h2>Números fixos</h2>${D.apuestas.map(a => `<div class="fila"><div class="ap">${bolas(a.numeros)}${a.activa===false?'<small>Ara no es juga</small>':''}</div><button data-f="apuesta" data-id="${esc(a.id)}">Edita</button></div>`).join('')}<div class="acc"><button data-f="apuesta">Afegeix números</button></div>
+  </section><section class="card"><h2>Quota i sortejos</h2><p>${q?`${eur(q.importe)} per persona, cada ${q.frecuencia==='mensual'?'mes':'setmana'}`:'Sense quota'}. Dies: ${esc(DIAS.filter(d => (k.dias||[]).includes(d[0])).map(d => d[1].toLowerCase()).join(', ')||'per triar')}. Saldo inicial del pot: ${eur(k.saldoInicial||0)}.</p>
   <div class="acc"><button data-f="config">Canvia</button></div>
-  <h2>Comença de zero</h2><p>Esborra totes les dades d’aquesta penya.</p><div class="acc"><button class="b" data-f="vaciar">Esborra-ho tot i comença</button></div>`;
+  </section><section class="card"><h2>Comença de zero</h2><p>Esborra totes les dades d’aquesta penya.</p><div class="acc"><button class="b" data-f="vaciar">Esborra-ho tot i comença</button></div></section>`;
 }
 function pinta() {
   const v = vista(), c = C();
   cabecera(c);
-  $('nav').innerHTML = estado==='ok' ? pestañas().map(([k,n]) => `<a href="#${k}"${k===v?' aria-current="page"':''}>${n}</a>`).join('') : '';
+  $('nav').innerHTML = estado==='ok' ? pestañas().map(([k,n]) => `<a href="#${k}"${k===v?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONO[k]}</svg>${n}</a>`).join('') : '';
   const M = {cargando:'<p>S’estan carregant els comptes…</p>',
     lento:'<p>Està trigant més del normal. Comprova la connexió, ho continuem intentant.</p>',
     sesion:window.PENA_SIN_ACCESO||'<div class="aviso"><b>Entra amb el teu compte per veure els comptes de la penya.</b><p>Cal un compte de Claude, que és gratuït. Entra-hi i torna a obrir l’enllaç que t’han enviat.</p></div>',
@@ -182,7 +198,7 @@ function pinta() {
   if (estado !== 'ok') { $('main').innerHTML = M[estado]; return; }
   const vacio = !D.config && !D.socios.length;
   $('main').innerHTML = (conf().ejemplo?`<div class="aviso"><b>Dades d’exemple.</b> Els membres, els pagaments, els números i les butlletes són inventats. Els resultats dels sortejos són reals. ${admin?'Prova el que vulguis i, quan estigui al teu gust, prem “Esborra-ho tot i comença” a <a href="#ajustos" style="color:var(--link)">Ajustos</a>.':''}</div>`:'')
-   + (vacio?`<h2>Tot a punt per començar</h2><p>${admin?'Primer la quota i els dies de sorteig, després els membres i els números.':'L’administrador encara no hi ha posat les dades.'}</p>${admin?'<div class="acc"><button class="p" data-f="config">Posa la quota</button><button data-f="socio">Afegeix un membre</button><button data-f="apuesta">Afegeix números</button></div>':''}`
+   + (vacio?`<section class="card"><h2>Tot a punt per començar</h2><p>${admin?'Primer la quota i els dies de sorteig, després els membres i els números.':'L’administrador encara no hi ha posat les dades.'}</p>${admin?'<div class="acc"><button class="p" data-f="config">Posa la quota</button><button data-f="socio">Afegeix un membre</button><button data-f="apuesta">Afegeix números</button></div>':''}</section>`
    : {resum:resumen,sortejos:sorteos,comptes:movs,ajustos:ajustes}[v](c));
 }
 
