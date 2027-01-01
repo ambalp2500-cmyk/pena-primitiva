@@ -9,7 +9,10 @@ const mock=({seed,owner,off})=>{const m=new Map(seed),ls=[];let k=0;const fire=(
  const p=await open({});const T=()=>p.innerText('body');const has=async(s,l)=>console.log(await p.waitForFunction(x=>document.body.innerText.includes(x),s,{timeout:3000}).then(()=>true,()=>false)?'ok ':'FALLO',l||s);
  const wide=async l=>console.log(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)?'ok ':'FALLO','ancho',l);
  await has('Falta que pagui 1 persona');await has('Deu 5,00 €');await has('Avançat 5,00 €');console.log(await p.innerText('.bote'));
- await p.click('summary >> nth=2');await p.screenshot({path:'/tmp/a.png',fullPage:true});await wide('resumen');
+ await has('Falta que pagui 1 persona: 5,00 €');await has('Ha pagat 15,00 € de 20,00 €');await has('3 sortejos comprovats');await has('5a (3 encerts): 8,00 €');
+ console.log(/Amigo 3/.test(await p.innerText('summary >> nth=0'))?'ok ':'FALLO','primero quien debe');
+ console.log(await p.evaluate(()=>{const n=[...document.querySelectorAll('#estat dt')].map((d,i)=>[d.className,d.innerText,Math.round(parseFloat(d.nextElementSibling.innerText.replace('.','').replace(',','.').replace('−','-'))*100)]);const k=n.findIndex(x=>x[0]==='t');return n.slice(0,k).reduce((a,x)=>a+x[2],0)===n[k][2]})?'ok ':'FALLO','el estado de cuentas suma el bote');
+ await p.click('summary >> nth=0');await p.screenshot({path:'/tmp/a.png',fullPage:true});await wide('resumen');
  await p.click('text=Apunta el seu pagament >> visible=true');console.log('importe',await p.inputValue('#f-importe'));await p.click('#ok');await p.waitForTimeout(100);await has('Tothom al corrent');
  await p.click('text=Afegeix una butlleta');await p.waitForTimeout(50);console.log('marcados',await p.$$eval('#campos input:checked',l=>l.map(e=>e.value)));await p.screenshot({path:'/tmp/f.png'});await p.click('#no');
  await p.click('nav >> text=Butlletes');await has('Encertat, tornen 2,00 €');await has('5a (3 encerts)');await wide('sorteos');await p.screenshot({path:'/tmp/b.png',fullPage:true});
@@ -17,7 +20,7 @@ const mock=({seed,owner,off})=>{const m=new Map(seed),ls=[];let k=0;const fire=(
  await p.click('nav >> text=Comptes');await wide('mov');await has('Berenar de Nadal');await p.screenshot({path:'/tmp/c.png',fullPage:true});
  await p.click('nav >> text=Ajustos');await wide('ajustes');await p.click('button:has-text("Esborra-ho tot")');await p.click('#ok');await p.waitForTimeout(100);console.log('quedan',await p.evaluate(()=>M.size));
  await p.click('nav >> text=Resum');await has('Tot a punt per començar');await p.click('text=Posa la quota');await p.fill('#f-importe','6');await p.check('#f-d-4');await p.click('#ok');await p.waitForTimeout(100);console.log(await p.evaluate(()=>JSON.stringify(M.get('config/grupo'))));
- const v=await open({owner:false});const t=await v.innerText('body');console.log(/Apunta|Ajustos|Afegeix|Edita/.test(t)?'FALLO':'ok ','amigo sin botones de edición');
+ const v=await open({owner:false});const t=await v.innerText('body');console.log(/Apunta|Ajustos|Afegeix|Edita/.test(t)?'FALLO':'ok ','amigo sin botones de edición');console.log(/Falta que pagui 1 persona: 5,00/.test(t)&&/Estat dels comptes/.test(t)&&/Premis guanyats/.test(t)?'ok ':'FALLO','el amigo ve deudas y cuentas');await v.screenshot({path:'/tmp/v.png',fullPage:true});
  const x=await open({off:true});console.log((await x.innerText('body')).includes('Entra amb el teu compte')?'ok ':'FALLO','sin sesión');
  const e=await open({seed:[...seed,['socios/s9',{nombre:'<img src=x onerror=alert(1)>',orden:9}]]});console.log(await e.$('img')?'FALLO':'ok ','escape');
  const d=await open({},900);await d.emulateMedia({colorScheme:'dark'});await d.screenshot({path:'/tmp/d.png'});

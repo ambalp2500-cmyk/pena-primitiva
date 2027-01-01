@@ -43,8 +43,10 @@ details{border-top:1px solid var(--line)}
 summary{display:flex;justify-content:space-between;gap:12px;padding:14px 0;cursor:pointer;list-style:none;align-items:center;min-height:44px}
 summary::-webkit-details-marker{display:none}
 summary>span:first-child{font-weight:500;font-size:18px}
-summary>span:first-child::after{content:" mostra el detall";font-size:13px;font-weight:400;color:var(--soft)}
-details[open] summary>span:first-child::after{content:" amaga"}
+summary small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+summary small::after{content:"Mostra el detall";display:block;text-decoration:underline}
+details[open] summary small::after{content:"Amaga el detall"}
+.estat{flex:none;white-space:nowrap;font-size:18px}
 dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0 0 12px;padding:14px 16px;background:var(--panel);border-radius:10px}
 dd{margin:0;text-align:right}dt.t,dd.t{font-weight:700;border-top:1px solid var(--line);padding-top:8px}
 .boleto{border:1px solid var(--line);border-top:10px solid var(--green);border-radius:6px;padding:14px 16px;margin:14px 0}
@@ -96,12 +98,28 @@ const conf = () => D.config || {};
 const nomSocio = id => D.socios.find(s => s.id === id)?.nombre || 'Membre esborrat';
 
 /* ---------- vistas ---------- */
+const deuteTotal = c => suma(c.personas.map(p => Math.max(0,p.debe)));
+const premisLoteria = c => suma(c.lista.filter(m => m.auto && m.tipo==='premio').map(m => m.importe));
+/* Ingresos menos gastos hasta llegar a lo que hay en el bote. */
+function estadoCuentas(c) {
+  const t = c.totales, loteria = premisLoteria(c), f = (n,i) => `<dt>${n}</dt><dd>${i>0?'+':''}${eur(i)}</dd>`, debe = deuteTotal(c);
+  return `<h2>Estat dels comptes</h2><dl id="estat">${t.inicial?f('Saldo inicial',t.inicial):''}${f('Pagaments dels membres',t.aportaciones)}${f('Premis de la Primitiva',loteria)}${t.premios-loteria?f('Altres ingressos',t.premios-loteria):''}
+  ${f('Apostes jugades',-t.apuestas||0)}${f('Despeses comunes',-t.gastos||0)}${t.repartos?f('Repartit entre tots',-t.repartos):''}
+  <dt class="t">Hi ha al pot</dt><dd class="t">${eur(t.saldo)}</dd>${debe?`<dt>Falta cobrar dels membres</dt><dd class="debe">${eur(debe)}</dd>`:''}</dl>`;
+}
+function premiosGanados(c) {
+  const l = D.boletos.flatMap(b => premiosBoleto(b,D.resultados)).filter(p => p.r).sort((a,b) => a.fecha < b.fecha ? 1 : -1);
+  const g = l.filter(p => p.total || p.pendiente), jugados = new Set(l.map(p => p.fecha)).size, conPremio = new Set(g.map(p => p.fecha)).size;
+  const que = p => [...p.lineas.filter(x => x.cat).map(x => `${NOMBRE_CAT[x.cat]}: ${x.importe===null?'import per confirmar':eur(x.importe)}`),...(p.reintegro?[`Reintegrament: ${eur(p.reintegro)}`]:[])];
+  return `<h2>Premis guanyats: ${eur(premisLoteria(c))}</h2><p class="nota">${jugados?`${jugados===1?'1 sorteig comprovat':jugados+' sortejos comprovats'}, ${conPremio} amb premi. Els premis entren sols al pot.`:'Encara no s’ha comprovat cap sorteig de les vostres butlletes.'}</p>
+  ${g.map(p => `<div class="fila"><div>${esc(largo(p.fecha))}${que(p).map(x => `<small>${esc(x)}</small>`).join('')}</div><div class="imp ok">${p.total?'+'+eur(p.total):'Per confirmar'}</div></div>`).join('')}`;
+}
 function cabecera(c) {
   $('nombre').textContent = conf().nombre || 'Penya de la Primitiva';
   if (estado !== 'ok') { $('cab').innerHTML = ''; return; }
   const t = c.totales, d = proximos(conf().dias||[], hoy(), 3).find(f => !D.resultados[f]);
   $('cab').innerHTML = `<div class="bote">${eur(t.saldo)}</div><p>al pot${d?`. Pròxim sorteig: ${esc(largo(d))}`:''}</p>
-  <div class="cifras">${[['Aportat',t.aportaciones],['Premis i ingressos',t.premios],['Apostes',-t.apuestas],['Despeses comunes',-t.gastos]].map(([a,b]) => `<span>${a}<b>${eur(b)}</b></span>`).join('')}</div>`;
+  <div class="cifras">${[['Premis guanyats',premisLoteria(c)],['Deuen els membres',deuteTotal(c)]].map(([a,b]) => `<span>${a}<b>${eur(b)}</b></span>`).join('')}</div>`;
 }
 const pestañas = () => [['resum','Resum'],['sortejos','Butlletes'],['comptes','Comptes'],...(admin?[['ajustos','Ajustos']]:[])];
 function vista() { const h = location.hash.slice(1); return pestañas().some(p => p[0]===h) ? h : 'resum'; }
@@ -109,15 +127,16 @@ function vista() { const h = location.hash.slice(1); return pestañas().some(p =
 function resumen(c) {
   const q = cuotaActual(conf().cuotas, hoy()), deben = c.personas.filter(p => p.debe > 0);
   return `${admin?`<div class="acc"><button class="p" data-f="mov">Apunta un pagament o una despesa</button><button data-f="boleto">Afegeix una butlleta</button></div>`:''}
-  <h2>${!c.personas.length?'Membres':deben.length?(deben.length===1?'Falta que pagui 1 persona':`Falta que paguin ${deben.length} persones`):'Tothom al corrent'}</h2>
+  <h2>${!c.personas.length?'Membres':deben.length?(deben.length===1?'Falta que pagui 1 persona':`Falta que paguin ${deben.length} persones`)+': '+eur(deuteTotal(c)):'Tothom al corrent'}</h2>
   ${q?`<p class="nota">Quota: ${eur(q.importe)} ${q.frecuencia==='mensual'?'al mes':'a la setmana'} per persona, per avançat. Qui deu continua jugant i el deute queda apuntat.</p>`:''}
-  ${c.personas.map(p => `<details data-id="${esc(p.id)}"${abiertos.has(p.id)?' open':''}><summary><span>${esc(p.nombre)}</span><span class="${p.debe>0?'debe':'ok'}">${p.debe>0?'Deu '+eur(p.debe):p.debe<0?'Avançat '+eur(-p.debe):'Al corrent'}</span></summary>
+  ${[...c.personas].sort((a,b) => (b.debe>0)-(a.debe>0)).map(p => `<details data-id="${esc(p.id)}"${abiertos.has(p.id)?' open':''}><summary><span>${esc(p.nombre)}<small>Ha pagat ${eur(p.pagado)} de ${eur(p.debido)}</small></span><span class="estat ${p.debe>0?'debe':'ok'}">${p.debe>0?'Deu '+eur(p.debe):p.debe<0?'Avançat '+eur(-p.debe):'Al corrent'}</span></summary>
   <dl><dt>Li tocava pagar</dt><dd>${eur(p.debido)}</dd><dt>Ha pagat</dt><dd>${eur(p.pagado)}</dd>
   ${p.inicial?`<dt>La seva part del saldo inicial</dt><dd>${eur(p.inicial)}</dd>`:''}
   <dt>La seva part dels premis</dt><dd>${eur(p.premios)}</dd><dt>La seva part de les apostes</dt><dd>${eur(-p.apuestas)}</dd><dt>La seva part de les despeses</dt><dd>${eur(-p.gastos)}</dd>
   ${p.repartos?`<dt>Ja repartit</dt><dd>${eur(-p.repartos)}</dd>`:''}
   <dt class="t">Li correspon del pot</dt><dd class="t">${eur(p.parte)}</dd></dl>
   ${admin?`<div class="acc"><button data-f="mov" data-socio="${esc(p.id)}">Apunta el seu pagament</button>${p.debe>0?`<button data-aviso="${esc(p.id)}">Prepara l’avís</button>`:''}<button data-ver="${esc(p.id)}">Mostra els seus pagaments</button></div>`:`<div class="acc"><button data-ver="${esc(p.id)}">Mostra els seus pagaments</button></div>`}</details>`).join('')||'<p>Encara no hi ha membres.</p>'}
+  ${estadoCuentas(c)}${premiosGanados(c)}
   <h2>Números que juguem</h2><div class="boleto">${activas().map(a => `<div class="ap">${bolas(a.numeros)}</div>`).join('')||'<p>Encara no hi ha números desats.</p>'}</div>`;
 }
 function detalleSorteo(b,p) {
